@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="事實關係圖">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon180.png">
+<link rel="manifest" href="manifest.json">
+<title>事實關係圖</title>
+<style>
+:root{--segbg:#e3e3e8;--bg:#f2f2f7;--card:#fff;--fill:rgba(120,120,128,.12);--fill2:rgba(120,120,128,.2);--lab:#000;--lab2:rgba(60,60,67,.62);--lab3:rgba(60,60,67,.32);--sep:rgba(60,60,67,.16);--acc:#2f6bff;--ok:#1f9d55;--bad:#e5484d;--warn:#e8890c;--vio:#7e57c2;--hl:rgba(255,204,0,.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--segbg:#1f1f22;--bg:#000;--card:#1c1c1e;--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.36);--lab:#fff;--lab2:rgba(235,235,245,.62);--lab3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.55);--acc:#5b8cff;--hl:rgba(255,204,0,.22)}}
+:root[data-theme=dark]{--segbg:#1f1f22;--bg:#000;--card:#1c1c1e;--fill:rgba(120,120,128,.24);--fill2:rgba(120,120,128,.36);--lab:#fff;--lab2:rgba(235,235,245,.62);--lab3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.55);--acc:#5b8cff;--hl:rgba(255,204,0,.22)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--lab);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+#app{max-width:880px;margin:0 auto;min-height:100svh;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.nav .back{color:var(--acc);font-size:17px;display:flex;align-items:center;gap:2px;min-width:64px;padding:6px 4px}
+.nav .ttl{flex:1;text-align:center;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .r{min-width:64px;text-align:right;color:var(--acc);font-size:16px;font-weight:600;padding:6px 4px}
+.big{font-size:32px;font-weight:800;letter-spacing:-.3px;padding:6px 18px 2px}
+.sub{color:var(--lab2);font-size:14.5px;padding:0 18px 12px;line-height:1.55}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:18px 18px 8px}.sec h2{font-size:20px;font-weight:700}.sec small{color:var(--lab2);font-size:13px}
+.card{background:var(--card);border-radius:14px;margin:0 16px 12px;overflow:hidden}.pad{padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;border-top:.5px solid var(--sep)}.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:16px;font-weight:600}.row .t small{display:block;color:var(--lab2);font-size:13px;line-height:1.45}
+.chev{width:8px;height:13px;flex:none;opacity:.35}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 32px);margin:0 16px 10px;padding:14px;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;font-size:17px}.btn.sec2{background:var(--card);color:var(--acc)}.btn.sm{padding:10px;font-size:15px}.btn.danger{background:var(--card);color:var(--bad)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--fill);color:var(--lab2);white-space:nowrap}
+.seg{display:flex;background:var(--segbg);border-radius:9px;padding:2px;margin:0 16px 12px;position:sticky;top:calc(env(safe-area-inset-top) + 52px);z-index:9}
+.seg button{flex:1;padding:7px 0;border-radius:7px;font-size:14px;font-weight:600;color:var(--lab2)}.seg button.on{background:var(--card);color:var(--lab);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin:0 16px 10px}.flt button{font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--fill);color:var(--lab2)}.flt button.on{background:var(--acc);color:#fff}
+.empty{color:var(--lab2);text-align:center;padding:30px 20px;font-size:15px}
+.src{color:var(--lab3);font-size:12px;text-align:center;padding:16px 20px 30px;line-height:1.6}
+textarea.paste{display:block;width:calc(100% - 32px);margin:0 16px 10px;min-height:220px;border:0;border-radius:14px;background:var(--card);padding:12px 14px;font-size:15px;line-height:1.7;outline:none;resize:vertical}
+input.tx{width:100%;border:0;border-radius:10px;background:var(--fill);padding:9px 12px;font-size:15px;outline:none}
+.cov{margin:0 16px 12px;padding:10px 14px;border-radius:12px;background:var(--card);font-size:13.5px;line-height:1.6}
+.cov b{font-weight:800}.cov .bar{height:6px;border-radius:3px;background:var(--fill);margin-top:6px;overflow:hidden}.cov .bar i{display:block;height:100%;background:var(--ok)}
+/* 圖 */
+#gwrap{position:relative;margin:0 16px 10px;background:var(--card);border-radius:14px;overflow:hidden;height:64svh;touch-action:none}
+#gwrap svg{width:100%;height:100%;display:block}
+.gnode text{font-size:13px;font-weight:800;fill:var(--lab);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.glabel{font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px;pointer-events:none}
+.gtools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.gtools button{width:36px;height:36px;border-radius:10px;background:var(--fill2);font-weight:800;font-size:17px;backdrop-filter:blur(8px)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:0 18px 8px;font-size:12px;color:var(--lab2)}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}.legend em{display:inline-block;width:16px;height:3px;margin-right:4px;vertical-align:3px;font-style:normal}
+/* 事實 */
+.st{padding:11px 16px;border-top:.5px solid var(--sep);font-size:15px;line-height:1.75;scroll-margin-top:120px}.st:first-child{border-top:0}
+.st .n{font:700 12px ui-monospace,Menlo,monospace;color:var(--lab3);margin-right:6px}
+.st .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.st .tags span{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--fill);color:var(--lab2)}
+.st.flash{animation:fl 1.6s ease}@keyframes fl{0%,40%{background:color-mix(in srgb,var(--acc) 18%,transparent)}100%{background:transparent}}
+.ent{font-weight:800;border-radius:4px;padding:0 2px;cursor:pointer}.ent.p{background:rgba(229,72,77,.14);color:var(--bad)}.ent.o{background:rgba(31,157,85,.14);color:var(--ok)}
+.mn{background:var(--hl);border-radius:3px}.dt{text-decoration:underline 2px var(--vio);text-underline-offset:3px}
+/* 表 */
+.pe{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:.5px solid var(--sep);width:100%;text-align:left}.pe:first-child{border-top:0}
+.pe .dot{width:12px;height:12px;border-radius:50%;flex:none}.pe .c{font-weight:800;min-width:56px}.pe .nm{flex:1;min-width:0;font-size:14px;color:var(--lab2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.law{padding:12px 16px;border-top:.5px solid var(--sep)}.law:first-child{border-top:0}.law b{font-size:15px}.law .x{font-size:14px;line-height:1.65;margin-top:4px;font-family:ui-serif,Georgia,"PingFang TC",serif;white-space:pre-wrap}.law small{color:var(--lab2);font-size:12.5px}
+/* 抽屜 */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:86svh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;padding:8px 0 calc(env(safe-area-inset-bottom) + 20px);box-shadow:0 -8px 30px rgba(0,0,0,.2);transform:translateY(105%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s;max-width:880px;margin:0 auto}
+.sheet.on{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1)}.mask{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:49;opacity:0;pointer-events:none;transition:opacity .2s}.mask.on{opacity:1;pointer-events:auto}
+.shtop{position:sticky;top:-8px;z-index:2;background:var(--card);padding:6px 0 2px;margin-top:-8px}.grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 4px}.shx{position:absolute;right:12px;top:6px;color:var(--acc);font-weight:700;font-size:16px;padding:4px 6px}
+.sheet h3{font-size:19px;font-weight:800;padding:4px 18px 6px}.sheet .sp{padding:0 18px 10px;font-size:14px;color:var(--lab2);line-height:1.55}
+.fld{padding:4px 18px 10px}.fld label{display:block;font-size:12.5px;font-weight:700;color:var(--lab2);margin-bottom:4px}
+.fld select{width:100%;border:0;border-radius:10px;background:var(--fill);padding:9px 12px;font-size:15px}
+.q{margin:0 14px 8px;border-radius:12px;background:var(--fill);padding:10px 12px;font:14.5px/1.7 ui-serif,Georgia,"PingFang TC",serif}
+.q small{display:block;font:700 12px -apple-system,sans-serif;color:var(--lab2);margin-bottom:2px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:rgba(30,30,30,.92);color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:12px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}.toast.on{opacity:1}
+.busy{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.25)}.busy.on{display:flex}.busy div{background:var(--card);padding:16px 22px;border-radius:14px;font-weight:700}
+.sw{display:flex;align-items:center;justify-content:space-between;margin:0 16px 10px;padding:10px 14px;background:var(--card);border-radius:12px;font-size:14.5px}
+.sw button{width:51px;height:31px;border-radius:16px;background:var(--fill2);position:relative;flex:none}.sw button::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .2s}.sw button.on{background:var(--ok)}.sw button.on::after{left:22px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="mask" id="mask"></div><div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div><div class="busy" id="busy"><div>分析中…</div></div>
+<input type="file" id="file" accept=".docx,.pdf,.txt" hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="fact.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem('fm_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('fm_'+k,JSON.stringify(v));return true}catch(e){toast('裝置空間不足，無法儲存');return false}}};
+const CHEV='<svg class="chev" viewBox="0 0 8 13"><path d="M1 1l5.5 5.5L1 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+const busy=on=>$('#busy').classList.toggle('on',on);
+let P=null,VIEW='home',TAB=LS.get('tab','graph');
+const KINDS=[...new Set(FM.REL.map(r=>r[0]))].concat(['未分類','其他']);
+const CAT=k=>{const r=FM.REL.find(x=>x[0]===k);if(!r)return k==='未分類'?'u':'x';const L=r[3].map(l=>l[0]);if(k==='金流')return 'm';if(L.includes('中華民國刑法'))return 'c';if(['婚姻','繼承'].includes(k))return 'f';return 'v'};
+const CATC={v:'#2f6bff',m:'#1f9d55',c:'#e5484d',f:'#7e57c2',u:'#8e8e93',x:'#c99a1a'},CATN={v:'民事契約／權利',m:'金流',c:'刑事／侵權',f:'親屬／繼承',u:'未分類',x:'其他'};
+const NODEC={person:'#e5484d',org:'#1f9d55'};
+
+// ---------- 專案 ----------
+const projects=()=>LS.get('projects',[]);
+function saveP(){if(!P)return;const ps=projects().filter(x=>x.id!==P.id);ps.unshift({id:P.id,name:P.name,at:Date.now(),text:P.text,nodes:P.nodes,edges:P.edges,notes:P.notes||{},deid:!!P.deid});LS.set('projects',ps.slice(0,20))}
+function build(text,name,prev){const opt={};if(prev){opt.extra=(prev.nodes||[]).filter(n=>n.manual).map(n=>({name:n.name,type:n.type}));opt.alias={};(prev.nodes||[]).forEach(n=>(n.alias||[]).forEach(a=>opt.alias[a]=n.id));opt.map={};(prev.nodes||[]).forEach(n=>{if(n.code)opt.map[n.id]=n.code})}const r=FM.analyze(text,opt);const P2={id:prev?prev.id:'p'+Date.now(),name:name||'未命名',text:r.text,sents:r.sents,nodes:r.nodes,edges:r.edges,events:r.events,pii:r.pii,cov:r.coverage,notes:{},deid:false};
+  if(prev){// 保留使用者的編輯
+    P2.notes=prev.notes||{};const nm={};(prev.nodes||[]).forEach(n=>nm[n.id]=n);P2.nodes.forEach(n=>{if(nm[n.id]){n.code=nm[n.id].code;n.label=nm[n.id].label;n.hide=nm[n.id].hide;n.manual=nm[n.id].manual}});
+    const manual=(prev.edges||[]).filter(e=>!e.auto);const em={};(prev.edges||[]).forEach(e=>em[e.from+'|'+e.to+'|'+(e.kind0||e.kind)]=e);
+    P2.edges.forEach(e=>{const o=em[e.from+'|'+e.to+'|'+e.kind];if(o){e.kind0=e.kind;e.kind=o.kind;e.note=o.note;e.del=o.del;e.swap=o.swap}});P2.edges.push(...manual)}
+  return P2}
+function open(saved){P=build(saved.text,saved.name,saved);P.deid=saved.deid;VIEW='proj';render();scrollTo(0,0)}
+const nameOf=id=>{const n=P.nodes.find(x=>x.id===id);if(!n)return id;return LS.get('real',false)?(n.label||n.name):(n.code||n.name)};
+const showT=t=>{if(LS.get('real',false))return t;return FM.deidentify(t,P.nodes,P.pii)};
+
+// ---------- 讀檔 ----------
+async function readFile(f){const buf=await f.arrayBuffer();
+  if(/\.docx$/i.test(f.name)){const z=await JSZip.loadAsync(buf);const x=await z.file('word/document.xml').async('string');return x.replace(/<w:tab\/>/g,' ').replace(/<\/w:p>/g,'\n').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&')}
+  if(/\.pdf$/i.test(f.name)){if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+    const pdf=await pdfjsLib.getDocument({data:buf}).promise;let out='';for(let i=1;i<=pdf.numPages;i++){const tc=await (await pdf.getPage(i)).getTextContent();out+=tc.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('')+'\n'}return out.replace(/([^\n。！？；：])\n(?=[^\n])/g,'$1')}
+  return new TextDecoder().decode(buf)}
+
+// ---------- 畫面 ----------
+function frame(title,body,o={}){return `<div class="nav">${o.back?`<button class="back" data-go="home"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>首頁</button>`:'<span class="r"></span>'}<div class="ttl">${o.big?'':esc(title)}</div>${o.right||'<span class="r"></span>'}</div>${o.big?`<div class="big">${esc(title)}</div>`:''}${body}`}
+function render(){$('#app').innerHTML=VIEW==='home'?HOME():VIEW==='new'?NEW():PROJ();bindAfter()}
+function HOME(){const ps=projects();return frame('事實關係圖',`<div class="sub">貼上案件事實、判決或考題，程式把人和公司換成甲乙丙、A公司，找出每一句話裡誰對誰做了什麼，畫成關係圖，並對應到可能的法律關係與條文。<b>文字只在這台裝置上處理，不會上傳。</b></div>
+  <button class="btn" data-go="new">新增案件</button>
+  ${ps.length?`<div class="sec"><h2>我的案件</h2><small>${ps.length} 件</small></div><div class="card">${ps.map(p=>`<button class="row" data-open="${p.id}"><span class="t"><b>${esc(p.name)}</b><small>${new Date(p.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}・${p.nodes.length} 個人物／單位・${p.edges.filter(e=>!e.del).length} 條關係${p.deid?'・已刪除原文真名':''}</small></span>${CHEV}</button>`).join('')}</div>`:''}
+  <div class="sec"><h2>怎麼用</h2></div><div class="card pad" style="font-size:14.5px;line-height:1.75">① <b>人物</b>：確認程式找到的人和公司，名字沒抓到的可以自己加，代號可以改。<br>② <b>關係圖</b>：點線看它出自哪一句原文；關係種類、方向、註記都能改。<br>③ <b>事實</b>：逐句列出，<b>沒有畫進圖的句子會標出來</b>，確保不漏。<br>④ <b>法條</b>：每種關係對應的條文原文（全國法規資料庫）。</div>
+  <div class="src">關係是依句中的關係詞自動判斷的草稿，方向與定性都需要你確認。法條對應只是檢索起點，不是法律意見。</div>`,{big:true})}
+function NEW(){return frame('新增案件',`<div class="fld" style="padding:0 16px 10px"><input class="tx" id="pname" placeholder="案件名稱（例：王大明借款案）"></div>
+  <textarea class="paste" id="ptxt" placeholder="貼上事實、判決或考題全文…"></textarea>
+  <button class="btn" data-act="analyze">分析</button><button class="btn sec2" data-act="file">從檔案讀入（Word／PDF／文字檔）</button>`,{back:true})}
+function PROJ(){const tabs=[['graph','關係圖'],['facts','事實'],['people','人物'],['laws','法條']];const c=P.cov;
+  const live=P.edges.filter(e=>!e.del);const unk=live.filter(e=>e.kind==='未分類').length;
+  return frame(P.name,`<div class="cov"><b>${P.nodes.length}</b> 個人物／單位・<b>${live.length}</b> 條關係${unk?`（<b style="color:var(--warn)">${unk}</b> 條未分類待判斷）`:''}<br>有兩人以上的句子 ${c.multi} 句，已畫進圖 ${c.inGraph} 句${c.notInGraph.length?`，<b style="color:var(--warn)">${c.notInGraph.length} 句未納入</b>（在「事實」查看）`:''}<div class="bar"><i style="width:${c.multi?Math.round(c.inGraph/c.multi*100):100}%"></i></div></div>
+  <div class="sw"><span>顯示真名（預設用代號）</span><button class="${LS.get('real',false)?'on':''}" data-act="real" ${P.deid?'disabled style="opacity:.4"':''}></button></div>
+  <div class="seg">${tabs.map(([k,t])=>`<button data-tab="${k}" class="${TAB===k?'on':''}">${t}</button>`).join('')}</div><div id="tab">${T[TAB]()}</div>`,{back:true,right:`<button class="r" data-act="more">⋯</button>`})}
+const T={};
+T.graph=()=>`<div class="flt" id="cf">${Object.keys(CATN).filter(k=>P.edges.some(e=>!e.del&&CAT(e.kind)===k)).map(k=>`<button data-cat="${k}" class="${(LS.get('hidecat',[])).includes(k)?'':'on'}"><span style="color:${(LS.get('hidecat',[])).includes(k)?CATC[k]:'#fff'}">●</span> ${CATN[k]}</button>`).join('')}</div>
+  <div id="gwrap"><div class="gtools"><button data-act="addedge" title="新增關係">＋</button><button data-act="fit" title="置中">⤢</button><button data-act="png" title="存成圖片">⇩</button></div></div>
+  <div class="legend"><span><i style="background:${NODEC.person}"></i>人</span><span><i style="background:${NODEC.org}"></i>公司／機關</span><span>📝 有註記</span><span>點人或線看原文、編輯</span></div>`;
+T.facts=()=>{const f=LS.get('ff','all');const inG=new Set(P.edges.filter(e=>!e.del).flatMap(e=>e.sis||[]));const ni=new Set(P.cov.notInGraph);
+  const names=P.nodes.flatMap(n=>[n.name,...(n.alias||[])].map(a=>[a,n])).sort((a,b)=>b[0].length-a[0].length);
+  const deco=t=>{const marks=[];for(const [a,n] of names){let i=t.indexOf(a);while(i>=0){if(!marks.some(m=>i<m[1]&&i+a.length>m[0]))marks.push([i,i+a.length,'e',n]);i=t.indexOf(a,i+1)}}
+    for(const m of t.matchAll(/(?:新臺幣|新台幣|美金|美元)?\s*(?:[\d]{1,3}(?:[,，]\d{3})+|\d+)(?:\.\d+)?\s*(?:萬|億|千)?\s*元|(?:民國)?\d{2,4}年\d{1,2}月(?:\d{1,2}日)?/g))if(!marks.some(x=>m.index<x[1]&&m.index+m[0].length>x[0]))marks.push([m.index,m.index+m[0].length,'m']);
+    marks.sort((a,b)=>a[0]-b[0]);let out='',p=0;for(const [a,b,k,n] of marks){out+=esc(showT(t.slice(p,a)));out+=k==='e'?`<span class="ent ${n.type[0]}" data-node="${esc(n.id)}">${esc(LS.get('real',false)?t.slice(a,b):n.code)}</span>`:`<span class="mn">${esc(t.slice(a,b))}</span>`;p=b}return out+esc(showT(t.slice(p)))};
+  const list=P.sents.map((s,i)=>({s,i})).filter(({i})=>f==='all'||(f==='ni'&&ni.has(i))||(f==='un'&&P.edges.some(e=>!e.del&&e.kind==='未分類'&&(e.sis||[]).includes(i))));
+  return `<div class="flt">${[['all','全部 '+P.sents.length],['ni','未納入圖 '+ni.size],['un','未分類 '+P.edges.filter(e=>!e.del&&e.kind==='未分類').length]].map(([k,t])=>`<button data-ff="${k}" class="${f===k?'on':''}">${t}</button>`).join('')}</div>
+  <div class="card">${list.map(({s,i})=>{const es=P.edges.filter(e=>!e.del&&(e.sis||[]).includes(i));return `<div class="st" id="s${i}"><span class="n">${i+1}</span>${deco(s.s)}${es.length?`<div class="tags">${es.map(e=>`<span data-edge="${e.id}">${esc(nameOf(e.from))} → ${esc(e.kind)} → ${esc(nameOf(e.to))}</span>`).join('')}</div>`:ni.has(i)?'<div class="tags"><span style="color:var(--warn)">有兩人以上但沒有畫進圖：可在關係圖按 ＋ 自己加</span></div>':''}</div>`}).join('')||'<div class="empty">沒有句子</div>'}</div>`};
+T.people=()=>`<div class="sub">代號依出現順序給：人用甲乙丙，公司用 A公司、B銀行。可以改代號、改顯示名稱、合併重複的人、刪掉抓錯的。</div>
+  <div class="card">${P.nodes.map(n=>`<button class="pe" data-node="${esc(n.id)}" style="${n.hide?'opacity:.4':''}"><span class="dot" style="background:${NODEC[n.type]}"></span><span class="c">${esc(n.code)}</span><span class="nm">${esc(n.label||n.name)}${n.roles.length?'・'+esc(n.roles.join('／')):''}</span><small style="color:var(--lab3)">${(n.sis||[]).length} 句</small>${CHEV}</button>`).join('')}</div>
+  <button class="btn sec2 sm" data-act="addnode">＋ 新增人物或公司</button>
+  ${P.pii.length?`<div class="sec"><h2>個資</h2><small>${P.pii.length} 筆，代號模式下已遮蔽</small></div><div class="card">${P.pii.map(x=>`<div class="pe"><span class="c">${esc(x.kind)}</span><span class="nm">${LS.get('real',false)?esc(x.raw):'〔已遮蔽〕'}</span></div>`).join('')}</div>`:''}`;
+T.laws=()=>{const by={};P.edges.filter(e=>!e.del&&e.kind!=='未分類').forEach(e=>{const r=FM.REL.find(x=>x[0]===e.kind);if(!r)return;(by[r[1]]=by[r[1]]||{laws:r[3],es:[]}).es.push(e)});
+  const ks=Object.keys(by);if(!ks.length)return '<div class="empty">目前沒有可對應法條的關係</div>';
+  return `<div class="sub">依圖上的關係種類列出對應條文，條文內容取自全國法規資料庫。這是檢索起點，構成要件是否該當需要逐一檢驗。</div>`+ks.map(k=>`<div class="sec"><h2>${esc(k)}</h2><small>${by[k].es.length} 條關係</small></div><div class="card"><div class="law"><small>${by[k].es.map(e=>esc(nameOf(e.from))+' → '+esc(nameOf(e.to))).join('；')}</small></div>${by[k].laws.map(([l,a])=>`<div class="law" data-law="${esc(l)}|${esc(a)}"><b>${esc(l)} 第 ${esc(a)} 條</b><div class="x">載入中…</div></div>`).join('')}</div>`).join('')};
+
+// ---------- 法條 ----------
+const LAWC={};
+async function lawText(l,a){const id=FM.LAW_IDS[l];if(!id)return null;if(!LAWC[id]){try{const r=await fetch('../kaoshi/data/law_'+id+'.json');LAWC[id]=r.ok?await r.json():{arts:{}}}catch(e){LAWC[id]={arts:{}}}}return LAWC[id].arts[a]||null}
+async function fillLaws(){for(const el of $$('[data-law]')){const [l,a]=el.dataset.law.split('|');const t=await lawText(l,a);const x=el.querySelector('.x');if(x)x.textContent=t||'（無法載入條文，請確認網路連線）'}}
+
+// ---------- 圖 ----------
+let ZOOM=null,SVG=null;
+function drawGraph(){const w=$('#gwrap');if(!w)return;const W=w.clientWidth,H=w.clientHeight;const hide=LS.get('hidecat',[]);
+  const E=P.edges.filter(e=>!e.del&&!hide.includes(CAT(e.kind))).map(e=>({...e,source:e.swap?e.to:e.from,target:e.swap?e.from:e.to}));
+  const used=new Set(E.flatMap(e=>[e.source,e.target]));const N=P.nodes.filter(n=>!n.hide&&(used.has(n.id)||(n.sis||[]).length)).map(n=>({...n}));
+  const ids=new Set(N.map(n=>n.id));const L=E.filter(e=>ids.has(e.source)&&ids.has(e.target));
+  // 同一對節點多條線：彎曲
+  const pair={};L.forEach(e=>{const k=[e.source,e.target].sort().join('|');e.pi=(pair[k]=(pair[k]||0)+1)-1});L.forEach(e=>{const k=[e.source,e.target].sort().join('|');e.pn=pair[k]});
+  const deg={};L.forEach(e=>{deg[e.source]=(deg[e.source]||0)+1;deg[e.target]=(deg[e.target]||0)+1});
+  const svg=d3.select(w).append('svg').attr('viewBox',[0,0,W,H]);SVG=svg;const root=svg.append('g');
+  svg.append('defs').selectAll('marker').data(Object.keys(CATC)).join('marker').attr('id',k=>'a-'+k).attr('viewBox','0 0 10 10').attr('refX',10).attr('refY',5).attr('markerWidth',7).attr('markerHeight',7).attr('orient','auto').append('path').attr('d','M0 0L10 5L0 10z').attr('fill',k=>CATC[k]);
+  const sim=d3.forceSimulation(N).force('link',d3.forceLink(L).id(d=>d.id).distance(130).strength(.5)).force('charge',d3.forceManyBody().strength(-520)).force('x',d3.forceX(W/2).strength(.06)).force('y',d3.forceY(H/2).strength(.08)).force('col',d3.forceCollide(34)).stop();
+  for(let i=0;i<320;i++)sim.tick();
+  const R=n=>13+Math.min(10,(deg[n.id]||0)*1.6);
+  const path=e=>{const s=e.source,t=e.target;const dx=t.x-s.x,dy=t.y-s.y,d=Math.hypot(dx,dy)||1;const off=(e.pi-(e.pn-1)/2)*38;const mx=(s.x+t.x)/2-dy/d*off,my=(s.y+t.y)/2+dx/d*off;
+    const rt=R(t)+3;const ex=t.x-(t.x-mx)/Math.hypot(t.x-mx,t.y-my)*rt,ey=t.y-(t.y-my)/Math.hypot(t.x-mx,t.y-my)*rt;e.lx=(s.x+2*mx+t.x)/4;e.ly=(s.y+2*my+t.y)/4;return `M${s.x},${s.y}Q${mx},${my} ${ex},${ey}`};
+  root.append('g').selectAll('path').data(L).join('path').attr('d',path).attr('fill','none').attr('stroke',e=>CATC[CAT(e.kind)]).attr('stroke-width',2.2).attr('stroke-dasharray',e=>e.kind==='未分類'?'5 4':null).attr('marker-end',e=>`url(#a-${CAT(e.kind)})`).attr('opacity',.85);
+  root.append('g').selectAll('path').data(L).join('path').attr('d',path).attr('fill','none').attr('stroke','transparent').attr('stroke-width',18).style('cursor','pointer').on('click',(ev,e)=>showEdge(e.id));
+  root.append('g').selectAll('text').data(L).join('text').attr('class','glabel').attr('x',e=>e.lx).attr('y',e=>e.ly).attr('text-anchor','middle').attr('fill',e=>CATC[CAT(e.kind)]).text(e=>(e.note?'📝':'')+e.kind+(e.money&&e.money.length?' '+e.money[0]:''));
+  const G=root.append('g').selectAll('g').data(N).join('g').attr('class','gnode').attr('transform',n=>`translate(${n.x},${n.y})`).style('cursor','pointer').on('click',(ev,n)=>showNode(n.id));
+  G.append('circle').attr('r',R).attr('fill',n=>NODEC[n.type]).attr('stroke','var(--card)').attr('stroke-width',3);
+  G.append('text').attr('text-anchor','middle').attr('dy','.35em').style('fill','#fff').style('stroke','none').style('font-size','12px').text(n=>{const t=LS.get('real',false)?(n.label||n.name):n.code;const m=t.match(/^[A-Z]/);return m?m[0]:t.slice(0,LS.get('real',false)?2:1)});
+  G.append('text').attr('text-anchor','middle').attr('dy',n=>R(n)+15).text(n=>{const t=LS.get('real',false)?(n.label||n.name):n.code+(n.roles.length?'・'+n.roles[0]:'');return t.length>12?t.slice(0,11)+'…':t});
+  ZOOM=d3.zoom().scaleExtent([.3,4]).on('zoom',e=>root.attr('transform',e.transform));svg.call(ZOOM);
+  const fit=()=>{if(!N.length)return;const xs=N.map(n=>n.x),ys=N.map(n=>n.y);const x0=Math.min(...xs)-50,x1=Math.max(...xs)+50,y0=Math.min(...ys)-40,y1=Math.max(...ys)+50;const k=Math.min(2,Math.min(W/(x1-x0),H/(y1-y0)));svg.call(ZOOM.transform,d3.zoomIdentity.translate(W/2-k*(x0+x1)/2,H/2-k*(y0+y1)/2).scale(k))};fit();drawGraph.fit=fit;
+  if(!N.length)w.insertAdjacentHTML('beforeend','<div class="empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">沒有可畫的關係</div>')}
+
+// ---------- 抽屜 ----------
+function sheet(h){$('#sheet').innerHTML='<div class="shtop"><div class="grab"></div><button class="shx" data-close="1">完成</button></div>'+h;$('#sheet').classList.add('on');$('#mask').classList.add('on');$('#sheet').scrollTop=0}
+function closeSheet(){$('#sheet').classList.remove('on');$('#mask').classList.remove('on')}
+$('#mask').onclick=closeSheet;
+function showEdge(id){const e=P.edges.find(x=>x.id===id);const r=FM.REL.find(x=>x[0]===e.kind);const f=e.swap?e.to:e.from,t=e.swap?e.from:e.to;
+  sheet(`<h3>${esc(nameOf(f))} → ${esc(e.kind)} → ${esc(nameOf(t))}</h3><div class="sp">${r?'可能的法律關係：<b>'+esc(r[1])+'</b>':'未分類：請依原文判斷是什麼關係'}${e.auto?'・依關係詞「'+esc(e.kw||'—')+'」自動判斷':'・你自己新增的'}</div>
+  <div class="fld"><label>關係種類</label><select id="ek">${KINDS.map(k=>`<option ${k===e.kind?'selected':''}>${esc(k)}</option>`).join('')}</select></div>
+  <div class="fld"><label>註記（會顯示在圖上）</label><input class="tx" id="en" value="${esc(e.note||'')}" placeholder="例如：爭點一、待查證、借據在卷"></div>
+  <div class="fld" style="display:flex;gap:8px"><button class="btn sec2 sm" style="margin:0;flex:1;background:var(--fill)" data-act="swap" data-id="${e.id}">⇄ 反轉方向</button><button class="btn danger sm" style="margin:0;flex:1;background:var(--fill)" data-act="deledge" data-id="${e.id}">刪除這條</button></div>
+  <div class="sec" style="padding-top:6px"><h2 style="font-size:16px">原文</h2><small>${(e.sis||[]).length} 句</small></div>${(e.sis||[]).map(i=>`<div class="q" data-sent="${i}"><small>第 ${i+1} 句</small>${esc(showT(P.sents[i].s))}</div>`).join('')||'<div class="sp">手動新增，沒有對應原句</div>'}
+  ${r&&r[3].length?`<div class="sec" style="padding-top:6px"><h2 style="font-size:16px">對應條文</h2></div><div class="card" style="margin:0 14px 10px;background:var(--fill)">${r[3].map(([l,a])=>`<div class="law" data-law="${esc(l)}|${esc(a)}"><b>${esc(l)} 第 ${esc(a)} 條</b><div class="x">載入中…</div></div>`).join('')}</div>`:''}
+  <button class="btn sm" data-act="saveedge" data-id="${e.id}">儲存</button>`);fillLaws()}
+function showNode(id){const n=P.nodes.find(x=>x.id===id);const es=P.edges.filter(e=>!e.del&&(e.from===id||e.to===id));
+  sheet(`<h3>${esc(nameOf(id))}</h3><div class="sp">${n.type==='person'?'人':'公司／機關'}・原文寫作「${esc(LS.get('real',false)||P.deid?n.name:'（代號模式下隱藏）')}」${n.alias&&n.alias.length&&LS.get('real',false)?'，也寫作 '+n.alias.map(esc).join('、'):''}${n.roles.length?'・'+esc(n.roles.join('／')):''}</div>
+  <div class="fld"><label>代號</label><input class="tx" id="nc" value="${esc(n.code)}"></div>
+  <div class="fld"><label>顯示名稱（真名模式）</label><input class="tx" id="nl" value="${esc(n.label||'')}" placeholder="${esc(n.name)}"></div>
+  <div class="fld"><label>合併到</label><select id="nm"><option value="">（不合併）</option>${P.nodes.filter(x=>x.id!==id).map(x=>`<option value="${esc(x.id)}">${esc(nameOf(x.id))}</option>`).join('')}</select></div>
+  <div class="fld" style="display:flex;gap:8px"><button class="btn sm" style="margin:0;flex:1" data-act="savenode" data-id="${esc(id)}">儲存</button><button class="btn danger sm" style="margin:0;flex:1;background:var(--fill)" data-act="hidenode" data-id="${esc(id)}">${n.hide?'恢復':'抓錯了，隱藏'}</button></div>
+  <div class="sec" style="padding-top:6px"><h2 style="font-size:16px">關係</h2><small>${es.length} 條</small></div><div class="card" style="margin:0 14px 10px;background:var(--fill)">${es.map(e=>`<button class="row" data-edge="${e.id}"><span class="t"><b style="font-size:15px">${esc(nameOf(e.swap?e.to:e.from))} → ${esc(e.kind)} → ${esc(nameOf(e.swap?e.from:e.to))}</b></span>${CHEV}</button>`).join('')||'<div class="sp" style="padding:10px">沒有</div>'}</div>
+  <div class="sec" style="padding-top:6px"><h2 style="font-size:16px">提到他的句子</h2><small>${(n.sis||[]).length} 句</small></div>${(n.sis||[]).map(i=>`<div class="q" data-sent="${i}"><small>第 ${i+1} 句</small>${esc(showT(P.sents[i].s))}</div>`).join('')}`)}
+function addEdgeSheet(){const opts=P.nodes.filter(n=>!n.hide).map(n=>`<option value="${esc(n.id)}">${esc(nameOf(n.id))}</option>`).join('');
+  sheet(`<h3>新增關係</h3><div class="sp">原文沒寫清楚、或程式漏掉的關係，自己畫上去。</div><div class="fld"><label>從</label><select id="af">${opts}</select></div><div class="fld"><label>到</label><select id="at">${opts}</select></div>
+  <div class="fld"><label>關係種類</label><select id="ak">${KINDS.map(k=>`<option>${esc(k)}</option>`).join('')}</select></div><div class="fld"><label>註記</label><input class="tx" id="an" placeholder="例如：依證人證述"></div>
+  <div class="fld"><label>出自第幾句（可空白）</label><input class="tx" id="as" inputmode="numeric" placeholder="例如：12"></div><button class="btn sm" data-act="saveadd">加入</button>`)}
+function moreSheet(){sheet(`<h3>${esc(P.name)}</h3>
+  <button class="btn sec2 sm" style="background:var(--fill)" data-act="exporttxt">匯出去識別化文字</button>
+  <button class="btn sec2 sm" style="background:var(--fill)" data-act="png">關係圖存成圖片</button>
+  <button class="btn sec2 sm" style="background:var(--fill)" data-act="reanalyze">重新分析（保留你的編輯）</button>
+  ${P.deid?'':`<button class="btn sec2 sm" style="background:var(--fill)" data-act="purge">刪除原文真名，只留代號版</button>`}
+  <button class="btn danger sm" style="background:var(--fill)" data-act="delproj">刪除這個案件</button>`)}
+
+// ---------- 匯出 ----------
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+async function exportPng(){const s=$('#gwrap svg');if(!s){toast('請先到「關係圖」');return}const r=s.getBoundingClientRect();const c=s.cloneNode(true);const cs=getComputedStyle(document.documentElement);
+  c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',r.width*2);c.setAttribute('height',r.height*2);
+  const st=document.createElement('style');st.textContent=`text{font-family:-apple-system,"PingFang TC",sans-serif}.gnode text{font-size:13px;font-weight:800;fill:${cs.getPropertyValue('--lab')};paint-order:stroke;stroke:${cs.getPropertyValue('--card')};stroke-width:4px}.glabel{font-size:11px;font-weight:700;paint-order:stroke;stroke:${cs.getPropertyValue('--card')};stroke-width:4px}`;c.prepend(st);
+  c.querySelectorAll('[stroke="var(--card)"]').forEach(x=>x.setAttribute('stroke',cs.getPropertyValue('--card')));
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml'}));const img=new Image();
+  img.onload=()=>{const cv=document.createElement('canvas');cv.width=r.width*2;cv.height=r.height*2;const g=cv.getContext('2d');g.fillStyle=cs.getPropertyValue('--card');g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0);cv.toBlob(b=>download(b,P.name+'_關係圖.png'));URL.revokeObjectURL(url)};img.src=url}
+
+// ---------- 事件 ----------
+function bindAfter(){if(VIEW==='proj'){if(TAB==='graph')drawGraph();if(TAB==='laws')fillLaws()}}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button,[data-node],[data-edge],[data-sent]');if(!t)return;const d=t.dataset;
+  if(d.close){closeSheet();return}
+  if(d.go){VIEW=d.go;render();scrollTo(0,0);return}
+  if(d.open){const p=projects().find(x=>x.id===d.open);if(p)open(p);return}
+  if(d.tab){TAB=d.tab;LS.set('tab',TAB);render();return}
+  if(d.ff){LS.set('ff',d.ff);$('#tab').innerHTML=T.facts();return}
+  if(d.cat){let h=LS.get('hidecat',[]);h=h.includes(d.cat)?h.filter(x=>x!==d.cat):[...h,d.cat];LS.set('hidecat',h);render();return}
+  if(d.node){showNode(d.node);return}
+  if(d.edge){showEdge(d.edge);return}
+  if(d.sent!=null&&!t.closest('#sheet .fld')){closeSheet();TAB='facts';LS.set('tab',TAB);LS.set('ff','all');render();const el=$('#s'+d.sent);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}return}
+  const a=d.act;if(!a)return;
+  if(a==='analyze'){const v=$('#ptxt').value.trim();if(v.length<20){toast('內容太短');return}busy(true);setTimeout(()=>{P=build(v,$('#pname').value.trim()||v.slice(0,14)+'…');saveP();VIEW='proj';TAB='graph';render();busy(false);scrollTo(0,0)},30)}
+  else if(a==='file'){$('#file').click()}
+  else if(a==='real'){if(P.deid)return;LS.set('real',!LS.get('real',false));render()}
+  else if(a==='fit'){drawGraph.fit&&drawGraph.fit()}
+  else if(a==='png'){closeSheet();if(TAB!=='graph'){TAB='graph';render()}setTimeout(exportPng,200)}
+  else if(a==='addedge'){addEdgeSheet()}
+  else if(a==='saveadd'){const f=$('#af').value,to=$('#at').value;if(f===to){toast('起點與終點相同');return}const si=parseInt($('#as').value,10);P.edges.push({id:'m'+Date.now(),from:f,to,kind:$('#ak').value,note:$('#an').value.trim(),sis:si>0&&si<=P.sents.length?[si-1]:[],money:[],laws:[],auto:false});saveP();closeSheet();render()}
+  else if(a==='swap'){const e=P.edges.find(x=>x.id===d.id);e.swap=!e.swap;saveP();showEdge(e.id);if(TAB==='graph')render()}
+  else if(a==='deledge'){const e=P.edges.find(x=>x.id===d.id);e.del=true;saveP();closeSheet();render();toast('已刪除（重新分析時不會再出現）')}
+  else if(a==='saveedge'){const e=P.edges.find(x=>x.id===d.id);e.kind=$('#ek').value;e.note=$('#en').value.trim();saveP();closeSheet();render()}
+  else if(a==='savenode'){const n=P.nodes.find(x=>x.id===d.id);const c=$('#nc').value.trim();if(c&&P.nodes.some(x=>x!==n&&x.code===c)){toast('這個代號已經有人用了');return}n.code=c||n.code;n.label=$('#nl').value.trim();const m=$('#nm').value;
+    if(m){P.edges.forEach(e=>{if(e.from===n.id)e.from=m;if(e.to===n.id)e.to=m});const t2=P.nodes.find(x=>x.id===m);t2.alias=[...new Set([...(t2.alias||[]),n.name,...(n.alias||[])])];t2.sis=[...new Set([...(t2.sis||[]),...(n.sis||[])])].sort((a,b)=>a-b);P.nodes=P.nodes.filter(x=>x!==n);P.edges=P.edges.filter(e=>e.from!==e.to)}
+    saveP();closeSheet();render()}
+  else if(a==='hidenode'){const n=P.nodes.find(x=>x.id===d.id);n.hide=!n.hide;saveP();closeSheet();render()}
+  else if(a==='addnode'){const nm=prompt('原文中的寫法（例：王大明、大明建設公司）');if(!nm)return;if(!P.text.includes(nm)){toast('原文裡找不到「'+nm+'」');return}const isOrg=/公司|銀行|法院|政府|協會|基金會|醫院|學校|大學/.test(nm);
+    const used=new Set(P.nodes.map(n=>n.code));const pool=isOrg?'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>c+'公司'):'甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥'.split('');const code=pool.find(c=>!used.has(c))||nm;
+    const sis=P.sents.map((s,i)=>s.s.includes(nm)?i:-1).filter(i=>i>=0);P.nodes.push({id:nm,name:nm,code,type:isOrg?'org':'person',roles:[],n:sis.length,sis,alias:[],manual:true});saveP();
+    P=build(P.text,P.name,{...P,nodes:P.nodes});saveP();render();toast('已加入，並重新找出他的關係')}
+  else if(a==='more'){moreSheet()}
+  else if(a==='exporttxt'){download(new Blob([FM.deidentify(P.text,P.nodes,P.pii)],{type:'text/plain;charset=utf-8'}),P.name+'_去識別化.txt')}
+  else if(a==='reanalyze'){P=build(P.text,P.name,P);saveP();closeSheet();render();toast('已重新分析')}
+  else if(a==='purge'){if(!confirm('把原文中的真名、個資全部換成代號後永久刪除真名？之後無法還原。'))return;const t2=FM.deidentify(P.text,P.nodes,P.pii);const nodes=P.nodes.map(n=>({...n,name:n.code,id:n.code,label:'',alias:[]}));
+    const idm={};P.nodes.forEach(n=>idm[n.id]=n.code);const edges=P.edges.map(e=>({...e,from:idm[e.from]||e.from,to:idm[e.to]||e.to}));P=build(t2,P.name,{...P,nodes,edges});P.deid=true;LS.set('real',false);saveP();closeSheet();render();toast('已刪除真名')}
+  else if(a==='delproj'){if(!confirm('刪除這個案件？'))return;LS.set('projects',projects().filter(x=>x.id!==P.id));P=null;VIEW='home';closeSheet();render()}
+});
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;busy(true);try{const t=await readFile(f);$('#ptxt').value=t;if(!$('#pname').value)$('#pname').value=f.name.replace(/\.\w+$/,'')}catch(er){toast('讀不到：'+er.message)}busy(false)};
+window.addEventListener('resize',()=>{if(VIEW==='proj'&&TAB==='graph'){clearTimeout(window._rt);window._rt=setTimeout(render,250)}});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

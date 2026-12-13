@@ -1,0 +1,4 @@
+_private/
+_in/
+.DS_Store
+node_modules/
