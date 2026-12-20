@@ -126,7 +126,7 @@ function HOME(){const ps=projects();return frame('事實關係圖',`<div class="
   <div class="src">關係是依句中的關係詞自動判斷的草稿，方向與定性都需要你確認。法條對應只是檢索起點，不是法律意見。</div>`,{big:true})}
 function NEW(){return frame('新增案件',`<div class="fld" style="padding:0 16px 10px"><input class="tx" id="pname" placeholder="案件名稱（例：王大明借款案）"></div>
   <textarea class="paste" id="ptxt" placeholder="貼上事實、判決或考題全文…"></textarea>
-  <button class="btn" data-act="analyze">分析</button><button class="btn sec2" data-act="file">從檔案讀入（Word／PDF／文字檔）</button>`,{back:true})}
+  <button class="btn" data-act="analyze">分析</button><button class="btn sec2" data-act="file">從檔案讀入（Word／PDF／文字檔）</button><button class="btn sec2" data-act="sample">沒有資料？用範例試試看</button>`,{back:true})}
 function PROJ(){const tabs=[['graph','關係圖'],['facts','事實'],['people','人物'],['laws','法條']];const c=P.cov;
   const live=P.edges.filter(e=>!e.del);const unk=live.filter(e=>e.kind==='未分類').length;
   return frame(P.name,`<div class="cov"><b>${P.nodes.length}</b> 個人物／單位・<b>${live.length}</b> 條關係${unk?`（<b style="color:var(--warn)">${unk}</b> 條未分類待判斷）`:''}<br>有兩人以上的句子 ${c.multi} 句，已畫進圖 ${c.inGraph} 句${c.notInGraph.length?`，<b style="color:var(--warn)">${c.notInGraph.length} 句未納入</b>（在「事實」查看）`:''}<div class="bar"><i style="width:${c.multi?Math.round(c.inGraph/c.multi*100):100}%"></i></div></div>
@@ -182,7 +182,7 @@ function drawGraph(){const w=$('#gwrap');if(!w)return;const W=w.clientWidth,H=w.
   G.append('text').attr('text-anchor','middle').attr('dy',n=>R(n)+15).text(n=>{const t=LS.get('real',false)?(n.label||n.name):n.code+(n.roles.length?'・'+n.roles[0]:'');return t.length>12?t.slice(0,11)+'…':t});
   ZOOM=d3.zoom().scaleExtent([.3,4]).on('zoom',e=>root.attr('transform',e.transform));svg.call(ZOOM);
   const fit=()=>{if(!N.length)return;const xs=N.map(n=>n.x),ys=N.map(n=>n.y);const x0=Math.min(...xs)-50,x1=Math.max(...xs)+50,y0=Math.min(...ys)-40,y1=Math.max(...ys)+50;const k=Math.min(2,Math.min(W/(x1-x0),H/(y1-y0)));svg.call(ZOOM.transform,d3.zoomIdentity.translate(W/2-k*(x0+x1)/2,H/2-k*(y0+y1)/2).scale(k))};fit();drawGraph.fit=fit;
-  if(!N.length)w.insertAdjacentHTML('beforeend','<div class="empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">沒有可畫的關係</div>')}
+  if(!N.length)w.insertAdjacentHTML('beforeend','<div class="empty" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;line-height:1.7;text-align:left">'+(P.nodes.length?'還沒有可畫的關係。到「事實」頁看哪些句子沒有畫進圖，或按右上角的＋自己加一條關係。':'沒有找到人物，所以畫不出關係。程式認得「原告王大明」「王大明律師」「甲、乙」「A公司」這類寫法；沒有寫身分的真名（例如只寫「王大明向林小美借款」）抓不到，請到「人物」頁按「＋ 新增人物或公司」加入，關係會自動重畫。')+'</div>')}
 
 // ---------- 抽屜 ----------
 function sheet(h){$('#sheet').innerHTML='<div class="shtop"><div class="grab"></div><button class="shx" data-close="1">完成</button></div>'+h;$('#sheet').classList.add('on');$('#mask').classList.add('on');$('#sheet').scrollTop=0}
@@ -238,6 +238,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button,[
   if(d.sent!=null&&!t.closest('#sheet .fld')){closeSheet();TAB='facts';LS.set('tab',TAB);LS.set('ff','all');render();const el=$('#s'+d.sent);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash')}return}
   const a=d.act;if(!a)return;
   if(a==='analyze'){const v=$('#ptxt').value.trim();if(v.length<20){toast('內容太短');return}busy(true);setTimeout(()=>{P=build(v,$('#pname').value.trim()||v.slice(0,14)+'…');saveP();VIEW='proj';TAB='graph';render();busy(false);scrollTo(0,0)},30)}
+  else if(a==='sample'){$('#pname').value='範例：借款與抵押（虛構）';$('#ptxt').value='甲向乙借款新臺幣五十萬元，約定一年後清償，並將其所有之房屋設定抵押權予乙。嗣後甲將該房屋出賣予丙，並辦妥所有權移轉登記。丙明知房屋上有抵押權仍買受。清償期屆至，甲未清償借款，乙乃向法院聲請拍賣該房屋。'}
   else if(a==='file'){$('#file').click()}
   else if(a==='real'){if(P.deid)return;LS.set('real',!LS.get('real',false));render()}
   else if(a==='fit'){drawGraph.fit&&drawGraph.fit()}
